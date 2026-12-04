@@ -70,6 +70,31 @@ aren't any more pages.
 
 **Expected:** three pages should finish the quest.
 
+**Status:** Fixed and locally verified. Tracked by GitHub Issue #8.
+
+**Root cause:** `QuestLog.countQuestItems` counted matching inventory stacks rather than the
+individual item quantities in those stacks.
+
+**Before the fix:** The focused run executed 8 tests: 3 passed and 5 failed, with zero errors or
+skipped tests; the build failed in 7.852 seconds. Stacks of two and three requirements pages were
+both counted as one, so quest progress and readiness were incorrect. The completion test failed
+during its Arrange section because its quantity-count precondition was incorrect, before reward
+delivery was exercised. See the [QuestLog before-fix evidence](docs/evidence/defects/issue-8-questlog-before.txt)
+and [conversation before-fix evidence](docs/evidence/defects/issue-8-conversations-before.txt).
+
+**Fix:** `QuestLog.countQuestItems` now sums the quantities of matching quest items while
+preserving the existing item-kind filtering. Separate matching stacks were not manufactured in
+tests because the production inventory API merges compatible items.
+
+**After the fix:** All eight new regression tests passed, including quest readiness and completion,
+page consumption, gold and refactoring-scroll rewards, reward identification, and preservation of
+unrelated inventory items and quantities. The full local command `./mvnw.cmd -B clean test`
+completed successfully in 14.468 seconds: 25 tests passed, with zero failures, errors, or skipped
+tests. See the [QuestLog after-fix evidence](docs/evidence/defects/issue-8-questlog-after.txt)
+and [conversation after-fix evidence](docs/evidence/defects/issue-8-conversations-after.txt).
+
+**Verification:** Local verification is complete; CI verification is pending.
+
 ---
 
 ## 4. "Continue" puts me somewhere else
