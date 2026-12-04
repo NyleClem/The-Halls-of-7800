@@ -1,7 +1,8 @@
 # Bug reports
 
 Reports collected from people who have played The Halls of 7800. They are copied here as they
-were submitted, lightly formatted. They have not been confirmed or investigated yet.
+were submitted, lightly formatted. Verification status is recorded with reports that have been
+investigated.
 
 ---
 
@@ -34,6 +35,27 @@ I just paid for nothing.
 
 I think buying a healing potion with a full pack worked fine a bit earlier, so maybe it's only
 some items?
+
+**Status:** Fixed and locally verified. Tracked by GitHub Issue #7.
+
+**Root cause:** The shop deducted gold, removed the item from stock, and identified it before
+confirming that the player's inventory could accept it.
+
+**Before the fix:** The three focused `ShopTest` tests produced 1 failure and 0 errors. The failed
+purchase reduced gold from 1000 to 955, reduced stock from 12 to 11 entries, and identified the
+healing potion despite not adding it to the inventory. See
+[before-fix test evidence](docs/evidence/defects/issue-7-before.txt).
+
+**Fix:** The shop now attempts inventory insertion before committing the remaining transaction
+mutations. If insertion fails, the purchase returns the existing full-pack message without
+changing gold, stock, or identification.
+
+**After the fix:** All three `ShopTest` regression scenarios passed. The full local command
+`./mvnw.cmd -B clean test` completed successfully in 14.306 seconds: 17 tests passed, with zero
+failures, errors, or skipped tests. See
+[after-fix test evidence](docs/evidence/defects/issue-7-after.txt).
+
+**Verification:** Local verification is complete; CI verification is pending.
 
 ---
 

@@ -22,6 +22,9 @@
 ## Testing
 
 - Use the Maven Wrapper and existing JUnit 5 infrastructure. In Git Bash on Windows, use `./mvnw.cmd`; Linux CI uses `./mvnw`.
+- Structure new JUnit tests using explicit `// Arrange`, `// Act`, and `// Assert` sections.
+- Use descriptive test names following `methodName_condition_expectedBehavior`. Names should communicate expected return values and observable state changes where applicable.
+- Capture independent snapshots when testing preservation of mutable state.
 - Tests must contain meaningful assertions that can detect incorrect behavior. Structural coverage alone does not demonstrate test effectiveness; use mutation testing when appropriate to assess assertion strength.
 - Add focused regression tests for changed behavior, including relevant boundaries and equivalence partitions. Reproduce defects before fixing them whenever practical.
 - Never weaken, remove, skip, or bypass tests just to obtain a passing result.
