@@ -35,6 +35,10 @@ jobs:
         if: ${{ !cancelled() && steps.setup_java.outcome == 'success' }}
         run: ./mvnw -B compile spotbugs:spotbugs
 
+      - name: Run PMD and CPD
+        if: ${{ !cancelled() && steps.setup_java.outcome == 'success' }}
+        run: ./mvnw -B pmd:pmd pmd:cpd
+
       - name: Run PIT mutation testing
         if: ${{ !cancelled() && steps.setup_java.outcome == 'success' }}
         run: ./mvnw -B test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=HTML,XML
@@ -50,6 +54,10 @@ jobs:
             target/site/jacoco/index.html
             target/site/jacoco/jacoco.xml
             target/spotbugsXml.xml
+            target/reports/pmd.html
+            target/reports/cpd.html
+            target/pmd.xml
+            target/cpd.xml
             target/pit-reports/index.html
             target/pit-reports/mutations.xml
           )
@@ -79,7 +87,7 @@ jobs:
             exit 1
           fi
 
-          echo "All expected JUnit, JaCoCo, SpotBugs, and PIT reports exist and are nonempty."
+          echo "All expected JUnit, JaCoCo, SpotBugs, PMD, CPD, and PIT reports exist and are nonempty."
 
       - name: Upload quality reports
         if: ${{ always() }}
@@ -90,5 +98,8 @@ jobs:
             target/surefire-reports/
             target/site/jacoco/
             target/spotbugsXml.xml
+            target/reports/
+            target/pmd.xml
+            target/cpd.xml
             target/pit-reports/
           if-no-files-found: warn
