@@ -3,23 +3,92 @@ name: Quality
 on:
   push:
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  build:
+  quality:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Java 17
-        uses: actions/setup-java@v4
+        id: setup_java
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
           cache: maven
+          problem-matcher: true
 
-      - name: Build and run the tests
+      - name: Build, run JUnit, and generate JaCoCo report
         run: ./mvnw -B clean test
 
-      # Additional steps can be added here.
+      - name: Run SpotBugs
+        if: ${{ !cancelled() && steps.setup_java.outcome == 'success' }}
+        run: ./mvnw -B compile spotbugs:spotbugs
+
+      - name: Run PIT mutation testing
+        if: ${{ !cancelled() && steps.setup_java.outcome == 'success' }}
+        run: ./mvnw -B test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=HTML,XML
+
+      - name: Verify quality report completeness
+        if: ${{ success() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          missing=0
+          reports=(
+            target/site/jacoco/index.html
+            target/site/jacoco/jacoco.xml
+            target/spotbugsXml.xml
+            target/pit-reports/index.html
+            target/pit-reports/mutations.xml
+          )
+
+          for report in "${reports[@]}"; do
+            if [[ ! -s "$report" ]]; then
+              echo "::error::Expected report is missing or empty: $report"
+              missing=1
+            fi
+          done
+
+          shopt -s nullglob
+          surefire_reports=(target/surefire-reports/TEST-*.xml)
+          if (( ${#surefire_reports[@]} == 0 )); then
+            echo "::error::No JUnit Surefire XML reports found in target/surefire-reports/"
+            missing=1
+          else
+            for report in "${surefire_reports[@]}"; do
+              if [[ ! -s "$report" ]]; then
+                echo "::error::JUnit Surefire XML report is empty: $report"
+                missing=1
+              fi
+            done
+          fi
+
+          if (( missing != 0 )); then
+            exit 1
+          fi
+
+          echo "All expected JUnit, JaCoCo, SpotBugs, and PIT reports exist and are nonempty."
+
+      - name: Upload quality reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: quality-reports-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            target/surefire-reports/
+            target/site/jacoco/
+            target/spotbugsXml.xml
+            target/pit-reports/
+          if-no-files-found: warn
