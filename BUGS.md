@@ -147,3 +147,43 @@ On one of the guardian floors (I think it was the Spaghetti Hydra one, depth 3) 
 hidden trapdoor before I'd even found the guardian, and fell to the next floor. I didn't have to
 fight it at all. I thought the guardians are supposed to seal the way down until you beat them?
 The notice board in the Atrium says so too.
+
+---
+
+# Independently Discovered Defects
+
+## Issue #13 - Malformed stair commands silently interpreted as ascending commands
+
+**Discovery:** This defect was identified through source-code inspection during quality analysis.
+
+**Root cause:** `CommandCodec.decode` treated every stair direction other than `D` as ascending,
+including missing and malformed arguments.
+
+**Expected:** Valid `S:D` and `S:U` commands are accepted; malformed stair directions are rejected
+with `IllegalArgumentException`.
+
+**Risk:** Malformed recorded actions could be silently interpreted as valid ascending commands during
+replay.
+
+**Fix:** The stair branch now explicitly and null-safely validates `D` and `U`, rejecting every other
+stair direction argument.
+
+**Regression coverage:** Seven deterministic tests cover both valid commands and five malformed inputs:
+`S:D`, `S:U`, `S`, `S:`, `S:X`, `S:D:EXTRA`, and `S:d`.
+
+**Pre-fix independent verification:** 7 tests executed: 2 passed and 5 failed, with zero errors or
+skipped tests, in 8.647 seconds. All five malformed stair tokens were incorrectly accepted.
+
+**Post-fix independent verification:** The full suite of 73 tests passed, with zero failures, errors,
+or skipped tests, in 15.146 seconds.
+
+**Compatibility:** Valid command encodings remain unchanged: `S:D` is descending and `S:U` is
+ascending. The existing `ReplayRunnerTest` passed after the fix, but comprehensive historical replay
+compatibility has not been established.
+
+**Evidence:**
+
+- [Pre-fix evidence](docs/evidence/defects/issue-13-before.txt)
+- [Post-fix evidence](docs/evidence/defects/issue-13-after.txt)
+
+**Status:** Fixed and independently verified locally; CI verification is pending.
