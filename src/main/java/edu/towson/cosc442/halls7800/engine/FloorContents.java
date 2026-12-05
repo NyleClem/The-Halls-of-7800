@@ -104,9 +104,16 @@ public class FloorContents {
         return true;
     }
 
-    /** @return every non-empty pile, keyed by position */
+    /**
+     * @return a structurally unmodifiable snapshot of every non-empty pile, keyed by position.
+     *         The snapshot preserves insertion order, but individual {@link Item} objects are not copied
+     */
     public Map<Position, List<Item>> piles() {
-        return Collections.unmodifiableMap(piles);
+        Map<Position, List<Item>> snapshot = new LinkedHashMap<>();
+        for (Map.Entry<Position, List<Item>> entry : piles.entrySet()) {
+            snapshot.put(entry.getKey(), List.copyOf(entry.getValue()));
+        }
+        return Collections.unmodifiableMap(snapshot);
     }
 
     /**

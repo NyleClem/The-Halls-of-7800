@@ -1,0 +1,27 @@
+-------------------------------------------------------------------------------
+Test set: edu.towson.cosc442.halls7800.engine.FloorContentsTest
+-------------------------------------------------------------------------------
+Tests run: 5, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.321 s <<< FAILURE! -- in edu.towson.cosc442.halls7800.engine.FloorContentsTest
+edu.towson.cosc442.halls7800.engine.FloorContentsTest.piles_previouslyReturnedCollection_remainsSnapshotAndFreshCallReflectsChanges -- Time elapsed: 0.185 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <1> but was: <2>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+	at edu.towson.cosc442.halls7800.engine.FloorContentsTest.piles_previouslyReturnedCollection_remainsSnapshotAndFreshCallReflectsChanges(FloorContentsTest.java:132)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+edu.towson.cosc442.halls7800.engine.FloorContentsTest.piles_nestedListMutationRejected_ownedStateUnchanged -- Time elapsed: 0.005 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected java.lang.UnsupportedOperationException to be thrown, but nothing was thrown.
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:73)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3128)
+	at edu.towson.cosc442.halls7800.engine.FloorContentsTest.piles_nestedListMutationRejected_ownedStateUnchanged(FloorContentsTest.java:54)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
