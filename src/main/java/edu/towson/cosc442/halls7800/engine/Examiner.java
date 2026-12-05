@@ -20,6 +20,10 @@ import java.util.List;
  */
 public final class Examiner {
 
+    private static final Position ATRIUM_TIGER_STATUE = new Position(4, 12);
+    private static final String TIGER_STATUE_ETCHING =
+            "Etched into the stone: Tigers never retreat. They just refactor.";
+
     private Examiner() {
     }
 
@@ -82,6 +86,13 @@ public final class Examiner {
             }
         }
         parts.add("Terrain: " + floor.terrainAt(p).appearance().description() + ".");
+        if (floor.depth() == 0
+                && p.equals(ATRIUM_TIGER_STATUE)
+                && floor.terrainAt(p) == Terrain.FLOOR
+                && npc != null
+                && npc.role() == Npc.Role.TIGER_STATUE) {
+            parts.add(TIGER_STATUE_ETCHING);
+        }
         return String.join(" ", parts);
     }
 
