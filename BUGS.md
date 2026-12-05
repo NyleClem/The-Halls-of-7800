@@ -20,6 +20,32 @@ whole point of the shield was that the hit doesn't land.
 **Steps:** drink a potion of shielding (the tiger statue's blessing seems to do the same thing) and
 let something with a poison bite attack you. Happened more than once.
 
+**Status:** Fixed and independently verified locally. Tracked by GitHub Issue #10.
+
+**Root cause:** `CombatResolver.resolve` checked pre-shield `damage` when determining whether to
+apply on-hit status effects, so a fully shielded hit could still inflict poison.
+
+**Fix:** The on-hit effect condition now checks `afterShield > 0` instead of `damage > 0`.
+This prevents status effects from taking hold when the shield absorbs every point of damage.
+
+**Before the fix:** Pre-fix verification executed 4 tests: 3 passed and 1 failed, with zero errors
+or skipped tests, in 8.708 seconds. The fully absorbed poisonous attack returned
+`result.inflicted() == POISONED` instead of `null`; later assertions in that failing test were not
+reached.
+
+**Three deterministic regressions:** the focused tests cover full shield absorption, partial
+shield absorption with positive damage remaining, and a poisonous attack without a shield. They
+verify HP, shield consumption, damage and absorption results, inflicted status, poison duration and
+magnitude, and scripted RNG consumption. Fully absorbed attacks intentionally no longer consume
+the on-hit RNG roll. Partial and unshielded attacks retain their existing RNG consumption.
+
+**After the fix:** The full clean test suite reported BUILD SUCCESS with 48 tests passed, zero
+failures, errors, or skipped tests, in 15.194 seconds. Evidence: [pre-fix
+verification](docs/evidence/defects/issue-10-before.txt) and [post-fix
+verification](docs/evidence/defects/issue-10-after.txt).
+
+**Verification:** Independent local verification is complete; CI verification is pending.
+
 ---
 
 ## 2. Lost my gold buying from Conover
