@@ -104,6 +104,46 @@ class ConversationsTest {
         }
     }
 
+    @Test
+    void talk_completedRequirementsQuest_repeatedConversationDoesNotAwardRewardsAgain() {
+        // Arrange
+        GameSession session = newGame();
+        Quest quest = session.quests().get(Quest.Id.LOST_REQUIREMENTS);
+        quest.start();
+        quest.setProgress(quest.id().goal());
+        QuestItem pages = new QuestItem(QuestItem.Kind.REQUIREMENTS_PAGE, 3);
+        assertTrue(session.player().inventory().add(pages));
+
+        // Act
+        String firstResponse = Conversations.talk(session, ARCHIVIST);
+        List<ItemSnapshot> inventoryAfterFirst =
+                session.player().inventory().items().stream()
+                        .map(item -> new ItemSnapshot(item, item.quantity()))
+                        .toList();
+        int goldAfterFirst = session.player().gold();
+        boolean refactoringKnownAfterFirst =
+                session.identification().isKnown(Scroll.Kind.REFACTORING);
+
+        String secondResponse = Conversations.talk(session, ARCHIVIST);
+
+        // Assert
+        assertAll(
+                () -> assertEquals(Quest.State.COMPLETED, quest.state()),
+                () -> assertTrue(firstResponse.contains("All three pages!")),
+                () -> assertEquals(
+                        "Archivist Dehlinger: \"The requirements are safe in the archive. Now go and find that Diploma.\"",
+                        secondResponse),
+                () -> assertEquals(goldAfterFirst, session.player().gold()),
+                () -> assertEquals(refactoringKnownAfterFirst,
+                        session.identification().isKnown(Scroll.Kind.REFACTORING)),
+                () -> assertEquals(inventoryAfterFirst.size(), session.player().inventory().size()));
+        for (ItemSnapshot snapshot : inventoryAfterFirst) {
+            assertAll(
+                    () -> assertTrue(session.player().inventory().contains(snapshot.item())),
+                    () -> assertEquals(snapshot.quantity(), snapshot.item().quantity()));
+        }
+    }
+
     private static GameSession newGame() {
         FixedFloorSource source = new FixedFloorSource()
                 .add("Atrium", "#####", "#@..#", "#####");
