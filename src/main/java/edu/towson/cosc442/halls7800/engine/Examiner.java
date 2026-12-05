@@ -9,6 +9,7 @@ import edu.towson.cosc442.halls7800.entity.Player;
 import edu.towson.cosc442.halls7800.item.Item;
 import edu.towson.cosc442.halls7800.world.FloorView;
 import edu.towson.cosc442.halls7800.world.Position;
+import edu.towson.cosc442.halls7800.world.Terrain;
 import edu.towson.cosc442.halls7800.world.Trap;
 import java.util.ArrayList;
 import java.util.List;
@@ -70,6 +71,15 @@ public final class Examiner {
                 names.add(session.describe(item));
             }
             parts.add("On the floor: " + String.join(", ", names) + ".");
+        }
+        if (floor.terrainAt(p).appearance() == Terrain.ALTAR) {
+            int charges = session.floor().altarChargesAt(p);
+            if (charges == 0) {
+                parts.add("This shrine altar is dormant.");
+            } else {
+                parts.add("This shrine altar has " + charges + " charge"
+                        + (charges == 1 ? "" : "s") + " left.");
+            }
         }
         parts.add("Terrain: " + floor.terrainAt(p).appearance().description() + ".");
         return String.join(" ", parts);

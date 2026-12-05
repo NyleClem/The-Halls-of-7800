@@ -2,7 +2,9 @@ package edu.towson.cosc442.halls7800.world;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -20,6 +22,7 @@ public class Floor implements FloorView {
     private final Terrain[][] tiles;
     private final boolean[][] visible;
     private final boolean[][] explored;
+    private final Map<Position, Integer> altarCharges = new HashMap<>();
     private final List<Room> rooms = new ArrayList<>();
     private Position entrance;
     private Position exit;
@@ -100,6 +103,42 @@ public class Floor implements FloorView {
     public void setTerrain(Position p, Terrain terrain) {
         checkBounds(p);
         tiles[p.y()][p.x()] = Objects.requireNonNull(terrain, "terrain");
+        if (terrain == Terrain.ALTAR) {
+            altarCharges.putIfAbsent(p, depth >= 1 && depth <= 9 ? 3 : 0);
+        }
+    }
+
+    /** @return remaining shrine altar charges, or 0 for dormant and non-shrine altars */
+    public int altarChargesAt(Position p) {
+        checkBounds(p);
+        if (terrainAt(p) != Terrain.ALTAR) {
+            return 0;
+        }
+        return altarCharges.getOrDefault(p, 0);
+    }
+
+    /**
+     * Consumes shrine altar charges.
+     *
+     * @param p altar position
+     * @param amount charges to consume (1 or 2)
+     * @return true if the altar had enough charges
+     * @throws IllegalArgumentException if amount is not 1 or 2
+     */
+    public boolean consumeAltarCharges(Position p, int amount) {
+        if (amount != 1 && amount != 2) {
+            throw new IllegalArgumentException("Altar charge consumption must be 1 or 2");
+        }
+        checkBounds(p);
+        if (terrainAt(p) != Terrain.ALTAR) {
+            return false;
+        }
+        int current = altarChargesAt(p);
+        if (current < amount) {
+            return false;
+        }
+        altarCharges.put(p, current - amount);
+        return true;
     }
 
     /**
@@ -108,8 +147,17 @@ public class Floor implements FloorView {
      * @param terrain terrain to fill with
      */
     public final void fill(Terrain terrain) {
-        for (Terrain[] row : tiles) {
-            java.util.Arrays.fill(row, terrain);
+        Objects.requireNonNull(terrain, "terrain");
+        if (terrain == Terrain.ALTAR) {
+            for (int y = 0; y < height; y++) {
+                for (int x = 0; x < width; x++) {
+                    setTerrain(new Position(x, y), terrain);
+                }
+            }
+        } else {
+            for (Terrain[] row : tiles) {
+                java.util.Arrays.fill(row, terrain);
+            }
         }
     }
 
